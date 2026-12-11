@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message Recap – Interactive Prototype</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,sans-serif;background:#eef0f3;color:#111;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px 12px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin-bottom:12px;font-size:13px}
+.seg{display:flex;background:#dde1e7;border-radius:9px;padding:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font-size:13px;cursor:pointer;color:#333}
+.seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);font-weight:600}
+.ctl{border:1px solid #c9ced6;background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
+#stats{color:#555;font-variant-numeric:tabular-nums;width:100%;text-align:center;margin-top:2px}
+.phone{width:375px;max-width:100%;height:min(740px,calc(100vh - 100px));min-height:560px;background:#fff;border-radius:44px;border:10px solid #111;box-shadow:0 20px 50px rgba(0,0,0,.2);overflow:hidden;position:relative}
+.screen{height:100%;display:flex;flex-direction:column;position:relative;user-select:none;-webkit-user-select:none}
+.status{height:40px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:600}
+.top{display:flex;justify-content:space-between;padding:4px 16px;color:#007aff;font-size:16px}
+.top span{cursor:pointer}
+.title{font-size:32px;font-weight:700;padding:2px 16px 0}
+.sub{font-size:13px;color:#8e8e93;padding:0 16px 6px}
+.banner{margin:6px 16px 8px;background:#d6e6fb;border:1px solid #a9c8f2;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;color:#0a4fa3}
+.banner.done{background:#e3f4e8;border-color:#b5dfc1;color:#1f6b3a;cursor:default;font-size:14px;font-weight:500}
+.b1{font-weight:600;font-size:15px}.b2{font-size:12px;opacity:.85;margin-top:1px}
+.list{flex:1;overflow-y:auto}
+.row{display:flex;align-items:center;gap:10px;padding:9px 16px 0 8px;cursor:pointer}
+.row:active{background:#f2f2f7}
+.dot{width:9px;height:9px;border-radius:50%;background:#007aff;flex:none}
+.dot.off{background:transparent}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex:none}
+.rowmain{flex:1;min-width:0;border-bottom:1px solid #e5e5ea;padding-bottom:9px}
+.rowtop{display:flex;justify-content:space-between;font-size:15px;font-weight:600;gap:8px}
+.rowtop .t{font-weight:400;color:#8e8e93;font-size:13px;white-space:nowrap}
+.rowtop .saved{color:#007aff;font-weight:500;font-size:12px}
+.preview{font-size:14px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:flex-end;padding:10px;z-index:5}
+.sheet{width:100%;display:flex;flex-direction:column;gap:8px}
+.sheet button{border:0;background:#fff;border-radius:13px;padding:16px;font-size:17px;color:#007aff;cursor:pointer}
+.sheet button.b{font-weight:600}
+.ovtop{display:flex;align-items:center;gap:8px;padding:8px 16px 4px}
+.ovtop h2{font-size:20px}
+.ovsub{font-size:14px;color:#444;padding:0 16px 10px}
+.ovrow{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid #eee}
+.ovn{width:12px;font-size:13px;color:#888}
+.pill{flex:1;padding:5px 10px;border-radius:999px;font-size:14px}
+.note{margin:14px 16px;background:#f7f7f8;border-radius:10px;padding:10px 12px;font-size:13px;color:#444;line-height:1.35}
+.spacer{flex:1}
+.pad{padding:10px 16px 22px;flex:none}
+.btn{width:100%;border:1px solid #c7c7cc;background:#fff;border-radius:10px;padding:11px;font-size:15px;font-weight:500;cursor:pointer;color:#111}
+.btn.primary{background:#007aff;border-color:#007aff;color:#fff}
+.prog{display:flex;gap:4px;padding:6px 16px 0}
+.prog i{flex:1;height:3px;border-radius:2px;background:#d1d5db}
+.prog i.done,.prog i.cur{background:#2f7be6}
+.cardtop{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+.tags{display:flex;gap:6px}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;font-weight:500}
+.x{border:0;background:none;font-size:20px;color:#555;cursor:pointer;padding:2px 4px}
+.sender{display:flex;gap:10px;align-items:center;padding:0 16px}
+.sname{font-weight:600;font-size:17px}.stime{font-size:12px;color:#8e8e93}
+.cardbody{flex:1;padding:14px 16px;cursor:pointer;touch-action:pan-y;transition:transform .16s ease}
+.bubble{background:#f4f4f6;border-radius:16px;padding:14px;font-size:18px;line-height:1.4}
+.code{font-size:34px;letter-spacing:6px;font-weight:700;text-align:center;margin-top:18px}
+.copy{display:block;margin:8px auto 0;border:1px solid #c7c7cc;background:#fff;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer}
+.warn{background:#fbd5d5;border:1px solid #eaa6a6;border-radius:14px;padding:12px;margin-top:16px;color:#7a1f1f;cursor:default}
+.warn p{font-size:13px;margin-top:3px;line-height:1.3}
+.warn .acts{display:flex;gap:8px;margin-top:10px}
+.warn button{flex:1;border:1px solid #d99;background:#fde9e9;border-radius:9px;padding:10px 6px;font-size:14px;font-weight:500;color:#5a1515;cursor:pointer}
+.resolved{background:#f2f2f4;border-radius:12px;padding:10px 12px;margin-top:16px;font-size:14px;color:#444}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.hint{text-align:center;font-size:12px;color:#8e8e93;padding:6px}
+.cardacts{display:flex;gap:10px;padding:0 16px;flex:none}
+.count{text-align:center;font-size:12px;color:#8e8e93;padding:8px 0 18px;flex:none}
+.toast{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:rgba(30,30,30,.88);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;z-index:4;white-space:nowrap}
+.thead{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 8px;border-bottom:1px solid #e5e5ea;flex:none}
+.back{color:#007aff;border:0;background:none;font-size:16px;cursor:pointer;min-width:90px;text-align:left}
+.tname{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px}
+.tname .av{width:34px;height:34px;font-size:13px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
+.ts{text-align:center;font-size:11px;color:#8e8e93;margin-bottom:6px}
+.in,.out{max-width:78%;border-radius:18px;padding:8px 12px;font-size:16px;line-height:1.3}
+.in{align-self:flex-start;background:#e9e9eb}
+.out{align-self:flex-end;background:#007aff;color:#fff}
+.compose{display:flex;gap:8px;padding:8px 12px 20px;border-top:1px solid #e5e5ea;flex:none}
+.compose input{flex:1;border:1px solid #d1d1d6;border-radius:18px;padding:8px 12px;font-size:16px;outline:none}
+.send{width:34px;height:34px;border-radius:50%;border:0;background:#007aff;color:#fff;font-size:18px;cursor:pointer}
+.sum{flex:1;overflow-y:auto;padding:30px 16px 0;text-align:center}
+.check{width:56px;height:56px;border-radius:50%;background:#c9ebd2;color:#1f7a3a;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.sum h2{font-size:20px;font-weight:600}
+.stats2{display:flex;gap:10px;margin:18px 0 10px}
+.stats2 div{flex:1;background:#f7f7f8;border-radius:12px;padding:12px}
+.stats2 b{display:block;font-size:22px;font-weight:600}
+.stats2 span{font-size:12px;color:#666}
+.del{font-size:13px;color:#666;margin-bottom:8px}
+.slabel{text-align:left;font-weight:600;font-size:14px;margin:12px 0 2px}
+.sum .row{padding-left:0;text-align:left}
+.chev{color:#c7c7cc;font-size:20px}
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="seg">
+    <button data-m="recap" class="on" onclick="setMode('recap')">Recap (new)</button>
+    <button data-m="current" onclick="setMode('current')">Current inbox</button>
+  </div>
+  <button class="ctl" onclick="reset()">Reset</button>
+  <button class="ctl" id="statsBtn" onclick="toggleStats()">Hide stats</button>
+  <div id="stats"></div>
+</div>
+
+<div class="phone"><div class="screen" id="screen"></div></div>
+
+<script>
+/* ---------- DATA (edit messages here) ---------- */
+const CATS = {
+  personal:{label:'Personal contacts', bg:'#dff3ea', fg:'#1f6b4a'},
+  unknown:{label:'Unknown numbers',   bg:'#ecebfb', fg:'#4b45a8'},
+  promo:{label:'Promotions',          bg:'#fbeedd', fg:'#8a5a1c'},
+  code:{label:'Verification codes',   bg:'#e3eefb', fg:'#1f4f8a'},
+  spam:{label:'Possible spam',        bg:'#fbe3e3', fg:'#8a2424'}
+};
+const CAT_ORDER = ['personal','unknown','promo','code','spam'];
+// Listed in Recap priority order
+const MSGS = [
+  {id:1, cat:'personal', name:'Mom', initial:'M', time:'9:12 AM', text:'Call me when you get out of class, love you'},
+  {id:2, cat:'personal', name:'Alex', initial:'A', time:'11:40 AM', text:'Are we still on for the study session tomorrow at 4? Library 2nd floor'},
+  {id:3, cat:'personal', name:'Group Project', initial:'B', time:'8:05 AM', text:'Jordan: Reminder our status report is due Friday, can everyone add their section by Thursday?'},
+  {id:4, cat:'unknown', name:'(352) 555-0148', initial:'#', time:'2:30 PM', text:"Hi, this is Dr. Patel's office confirming your appointment Thursday at 10:00 AM. Reply C to confirm."},
+  {id:5, cat:'promo', name:'Burrito Co.', initial:'B', time:'3:00 PM', text:'Buy one get one free today only with code BOGO. Reply STOP to opt out.'},
+  {id:6, cat:'code', name:'Bank', initial:'#', time:'1:15 PM', text:'Your Bank verification code is 482913. Do not share this code with anyone.', code:'482913'},
+  {id:7, cat:'code', name:'Email login', initial:'#', time:'1:02 PM', text:'117604 is your email login code.', code:'117604'},
+  {id:8, cat:'spam', name:'+1 (809) 555-0199', initial:'?', time:'5:47 PM', text:'Your package is on hold. Confirm your address here to avoid return: pkg-track-help.co'}
+];
+const INBOX_ORDER = [5,4,6,7,2,1,3,8];  // most recent first
+
+/* ---------- STATE ---------- */
+let mode = 'recap', S, showStats = true;
+const screen = document.getElementById('screen');
+const byId = id => MSGS.find(m => m.id === id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function reset(){
+  S = {view:'inbox', unread:new Set(MSGS.map(m=>m.id)), saved:[], deleted:[], kept:[], queue:[], idx:0,
+       replies:{}, threadId:null, from:null, taps:0, start:null, end:null, sheet:false, toast:null};
+  render();
+}
+function setMode(m){
+  mode = m;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  reset();
+}
+function toggleStats(){
+  showStats = !showStats;
+  document.getElementById('stats').style.display = showStats ? '' : 'none';
+  document.getElementById('statsBtn').textContent = showStats ? 'Hide stats' : 'Show stats';
+}
+function markRead(id){
+  S.unread.delete(id);
+  if (S.unread.size === 0 && S.start && !S.end) S.end = Date.now();
+}
+function go(v){ S.view = v; S.sheet = false; render(); }
+function toast(t){
+  S.toast = t; clearTimeout(S.tt);
+  const e = screen.querySelector('.toast');
+  if (e) e.textContent = t; else if (S.view === 'card') screen.insertAdjacentHTML('beforeend', `<div class="toast">${t}</div>`);
+  S.tt = setTimeout(() => { S.toast = null; const e2 = screen.querySelector('.toast'); if (e2) e2.remove(); }, 1500);
+}
+
+/* ---------- PIECES ---------- */
+const av  = m => `<div class="av" style="background:${CATS[m.cat].bg};color:${CATS[m.cat].fg}">${m.initial}</div>`;
+const tag = c => `<span class="tag" style="background:${CATS[c].bg};color:${CATS[c].fg}">${CATS[c].label}</span>`;
+const statusBar = () => `<div class="status"><span>9:41</span><span>5G ▮</span></div>`;
+const minutes = n => Math.max(1, Math.ceil(n * 7 / 60));
+
+/* ---------- SCREENS ---------- */
+function inbox(){
+  let banner = '';
+  const n = S.unread.size;
+  if (mode === 'recap'){
+    if (n > 0){
+      const label = n === MSGS.length ? `${n} unread · about ${minutes(n)} min` : `${n} unread left · pick up where you left off`;
+      banner = `<div class="banner" onclick="go('overview')"><span>▷</span><div style="flex:1"><div class="b1">Start your recap</div><div class="b2">${label}</div></div><span>›</span></div>`;
+    } else {
+      banner = `<div class="banner done">✓ All caught up${S.saved.length ? ' · ' + S.saved.length + ' saved for later' : ''}</div>`;
+    }
+  }
+  const rows = INBOX_ORDER.filter(id => !S.deleted.includes(id)).map(byId).map(m => `
+    <div class="row" onclick="openThread(${m.id},'inbox')">
+      <span class="dot ${S.unread.has(m.id) ? '' : 'off'}"></span>${av(m)}
+      <div class="rowmain"><div class="rowtop"><span>${esc(m.name)}</span>
+        ${S.saved.includes(m.id) ? '<span class="saved">🔖 Saved</span>' : `<span class="t">${m.time}</span>`}</div>
+        <div class="preview">${esc(m.text)}</div></div>
+    </div>`).join('');
+  const sheet = S.sheet ? `<div class="sheetbg" onclick="S.sheet=false;render()"><div class="sheet" onclick="event.stopPropagation()">
+      <button class="b" onclick="readAll()">Read All</button><button onclick="S.sheet=false;render()">Cancel</button></div></div>` : '';
+  const sub = mode === 'current' ? `<div class="sub">${n ? n + ' unread' : 'No unread messages'}</div>` : '';
+  return `<div class="top"><span onclick="S.sheet=true;render()">Edit</span><span>✎</span></div>
+    <div class="title">Messages</div>${sub}${banner}<div class="list">${rows}</div>${sheet}`;
+}
+
+function overview(){
+  const unreadMsgs = MSGS.filter(m => S.unread.has(m.id));
+  const rows = CAT_ORDER.map(c => [c, unreadMsgs.filter(m => m.cat === c).length]).filter(([,n]) => n > 0);
+  return `<div class="ovtop"><button class="x" onclick="go('inbox')">✕</button><h2>Your recap</h2></div>
+    <p class="ovsub">${unreadMsgs.length} unread, sorted so the people you know come first.</p>
+    <div>${rows.map(([c,n],i) => `<div class="ovrow"><span class="ovn">${i+1}</span>
+      <span class="pill" style="background:${CATS[c].bg};color:${CATS[c].fg}">${CATS[c].label}</span><b>${n}</b></div>`).join('')}</div>
+    <div class="note">🗑 Obvious spam is cleared automatically. Anything uncertain will be shown to you.</div>
+    <div class="spacer"></div><div class="pad"><button class="btn primary" onclick="startRecap()">Start recap</button></div>`;
+}
+
+function card(){
+  const m = byId(S.queue[S.idx]), n = S.queue.length;
+  const prog = S.queue.map((_,i) => `<i class="${i < S.idx ? 'done' : i === S.idx ? 'cur' : ''}"></i>`).join('');
+  const savedTag = S.saved.includes(m.id) ? `<span class="tag" style="background:#e6efff;color:#1a56c4">🔖 Saved</span>` : '';
+  let extra = '';
+  if (m.code) extra = `<div class="code">${m.code}</div><button class="copy" onclick="this.textContent='Copied ✓'">Copy code</button>`;
+  const unresolvedSpam = m.cat === 'spam' && !S.deleted.includes(m.id) && !S.kept.includes(m.id);
+  if (m.cat === 'spam'){
+    if (S.deleted.includes(m.id)) extra = `<div class="resolved">🗑 You deleted and blocked this sender.</div>`;
+    else if (S.kept.includes(m.id)) extra = `<div class="resolved">✓ You marked this as real. It stays in your messages.</div>`;
+    else extra = `<div class="warn" id="warn"><b>This might be spam</b>
+      <p>Unknown sender and a suspicious link. Recap won't delete it unless you say so.</p>
+      <div class="acts"><button onclick="spamDelete()">Delete and block</button><button onclick="spamKeep()">It's real, keep it</button></div></div>`;
+  }
+  return `<div class="prog">${prog}</div>
+    <div class="cardtop"><div class="tags">${tag(m.cat)}${savedTag}</div><button class="x" onclick="go('inbox')">✕</button></div>
+    <div class="sender">${av(m)}<div><div class="sname">${esc(m.name)}</div><div class="stime">${m.time}</div></div></div>
+    <div class="cardbody" id="cardbody"><div class="bubble">${esc(m.text)}</div>${extra}</div>
+    ${S.toast ? `<div class="toast">${S.toast}</div>` : ''}
+    <div class="hint">${unresolvedSpam ? 'Choose an option above to continue' : 'Tap right or swipe left for next · tap left to go back'}</div>
+    <div class="cardacts"><button class="btn" onclick="saveLater()">🔖 Save for later</button><button class="btn" onclick="replyNow()">💬 Reply</button></div>
+    <div class="count">${S.idx + 1} of ${n}</div>`;
+}
+
+function thread(){
+  const m = byId(S.threadId), reps = S.replies[m.id] || [];
+  const back = {recap:'Recap', summary:'Summary', inbox:'Messages'}[S.from];
+  return `<div class="thead"><button class="back" onclick="threadBack()">‹ ${back}</button>
+      <div class="tname">${av(m)}<span>${esc(m.name)}</span></div><span style="min-width:90px"></span></div>
+    <div class="msgs"><div class="ts">Today ${m.time}</div><div class="in">${esc(m.text)}</div>
+      ${reps.map(r => `<div class="out">${esc(r)}</div>`).join('')}</div>
+    <form class="compose" onsubmit="sendReply(event)"><input id="replyInput" placeholder="iMessage" autocomplete="off"><button class="send">↑</button></form>`;
+}
+
+function summary(){
+  const savedInQueue = S.saved.filter(id => S.queue.includes(id)).length;
+  const reviewed = S.queue.length - savedInQueue;
+  const saved = S.saved.map(id => { const m = byId(id); return `
+    <div class="row" onclick="openThread(${id},'summary')">${av(m)}
+      <div class="rowmain"><div class="rowtop"><span>${esc(m.name)}</span></div><div class="preview">${esc(m.text)}</div></div>
+      <span class="chev">›</span></div>`; }).join('');
+  return `<div class="sum"><div class="check">✓</div><h2>You're all caught up</h2><div style="font-size:13px;color:#666">${S.unread.size} unread</div>
+    <div class="stats2"><div><b>${reviewed}</b><span>reviewed</span></div><div><b>${S.saved.length}</b><span>saved for later</span></div></div>
+    ${S.deleted.length ? `<div class="del">🗑 ${S.deleted.length} spam message deleted and blocked</div>` : ''}
+    ${S.saved.length ? '<div class="slabel">Saved for later</div>' + saved : ''}</div>
+    <div class="pad"><button class="btn" onclick="go('inbox')">Back to messages</button></div>`;
+}
+
+function render(){
+  const v = S.view;
+  screen.innerHTML = statusBar() + ({inbox, overview, card, thread, summary}[v])();
+  if (v === 'card') bindSwipe();
+  if (v === 'thread'){ const l = screen.querySelector('.msgs'); l.scrollTop = l.scrollHeight; }
+}
+
+/* ---------- ACTIONS ---------- */
+function startRecap(){
+  S.queue = MSGS.filter(m => S.unread.has(m.id)).map(m => m.id);
+  S.idx = 0;
+  S.view = S.queue.length ? 'card' : 'summary';
+  render();
+}
+function current(){ return S.queue[S.idx]; }
+function next(){
+  const m = byId(current());
+  if (m.cat === 'spam' && !S.deleted.includes(m.id) && !S.kept.includes(m.id)){
+    const w = document.getElementById('warn'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); return;
+  }
+  markRead(m.id); slide(1);
+}
+function back(){
+  const el = document.getElementById('cardbody');
+  if (S.idx === 0){
+    if (el){ el.style.transform = ''; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    toast('This is the first message');
+    return;
+  }
+  slide(-1);
+}
+function slide(dir){
+  const el = document.getElementById('cardbody');
+  if (el) el.style.transform = `translateX(${dir > 0 ? '-110%' : '110%'})`;
+  setTimeout(() => {
+    S.idx += dir;
+    S.view = S.idx >= S.queue.length ? 'summary' : 'card';
+    render();
+  }, 160);
+}
+function saveLater(){ const id = current(); if (!S.saved.includes(id)) S.saved.push(id); markRead(id); toast('Saved for later'); slide(1); }
+function spamDelete(){ const id = current(); S.deleted.push(id); markRead(id); toast('Deleted and blocked'); slide(1); }
+function spamKeep(){ const id = current(); S.kept.push(id); markRead(id); toast('Kept in your messages'); slide(1); }
+function replyNow(){ S.threadId = current(); S.from = 'recap'; S.view = 'thread'; render(); }
+function openThread(id, from){ S.threadId = id; S.from = from; markRead(id); S.view = 'thread'; render(); }
+function threadBack(){
+  if (S.from === 'recap'){ markRead(S.threadId); S.view = 'card'; render(); slide(1); }
+  else go(S.from === 'summary' ? 'summary' : 'inbox');
+}
+function sendReply(e){
+  e.preventDefault();
+  const input = document.getElementById('replyInput'), v = input.value.trim();
+  if (!v) return;
+  (S.replies[S.threadId] = S.replies[S.threadId] || []).push(v);
+  render(); document.getElementById('replyInput').focus();
+}
+function readAll(){ MSGS.forEach(m => markRead(m.id)); S.sheet = false; render(); }
+
+/* ---------- SWIPE / TAP ZONES ---------- */
+function bindSwipe(){
+  const el = document.getElementById('cardbody'); let x0 = null, dx = 0;
+  el.addEventListener('pointerdown', e => { if (e.target.closest('button,.warn')) return; x0 = e.clientX; dx = 0; el.style.transition = 'none'; });
+  el.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; el.style.transform = `translateX(${dx}px)`; });
+  const end = (isUp, e) => {
+    if (x0 === null) return; x0 = null; el.style.transition = '';
+    if (dx < -60) return next();
+    if (dx > 60) return back();
+    if (isUp && Math.abs(dx) < 8){
+      const r = screen.getBoundingClientRect();
+      return (e.clientX - r.left < r.width * 0.35) ? back() : next();
+    }
+    el.style.transform = '';
+  };
+  el.addEventListener('pointerup', e => end(true, e));
+  el.addEventListener('pointerleave', e => end(false, e));
+  el.addEventListener('pointercancel', () => { x0 = null; el.style.transform = ''; });
+}
+document.addEventListener('keydown', e => {
+  if (S.view !== 'card') return;
+  if (e.key === 'ArrowRight' || e.key === ' '){ e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); back(); }
+});
+
+/* ---------- TEST METRICS ---------- */
+screen.addEventListener('pointerdown', () => { if (S.end) return; if (!S.start) S.start = Date.now(); S.taps++; }, true);
+setInterval(() => {
+  const t = S.start ? ((S.end || Date.now()) - S.start) / 1000 : 0;
+  document.getElementById('stats').textContent =
+    `Time: ${t.toFixed(1)}s · Interactions: ${S.taps} · Unread: ${S.unread.size}${S.end ? '  ✓ task complete' : ''}`;
+}, 100);
+
+reset();
+</script>
+</body>
+</html>
